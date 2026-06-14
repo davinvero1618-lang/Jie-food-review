@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="美食評價">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#FF2B85">
+<title>美食外送評價</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  :root {
+    --pink: #FF2B85;
+    --pink-light: #FFE5F0;
+    --pink-dark: #CC1A6A;
+    --green: #06C167;
+    --green-light: #D6F5E5;
+    --green-dark: #027A47;
+    --bg: #F7F7F7;
+    --card: #FFFFFF;
+    --text: #1A1A1A;
+    --text2: #6B6B6B;
+    --text3: #ABABAB;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111111;
+      --card: #1E1E1E;
+      --text: #F0F0F0;
+      --text2: #999999;
+      --text3: #555555;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.18);
+      --pink-light: #3D1020;
+      --pink-dark: #FF6BAE;
+      --green-light: #0A2B1A;
+      --green-dark: #4AE895;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--bg); font-family: -apple-system, 'Helvetica Neue', sans-serif; color: var(--text); overflow: hidden; }
+  #app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  .statusbar { height: env(safe-area-inset-top, 0px); background: var(--card); }
+
+  /* NAV */
+  .navbar { background: var(--card); padding: 12px 16px 10px; border-bottom: 0.5px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .navbar-title { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+  .navbar-title span { color: var(--pink); }
+  .navbar-right { display: flex; gap: 8px; align-items: center; }
+  .icon-circle { width: 36px; height: 36px; border-radius: 50%; border: 0.5px solid var(--border2); background: var(--card); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; color: var(--text2); }
+
+  /* SCROLLABLE CONTENT */
+  .scroll-area { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 90px; }
+
+  /* SEARCH */
+  .search-wrap { padding: 12px 16px 0; }
+  .search-inner { position: relative; }
+  .search-inner i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 17px; color: var(--text3); pointer-events: none; }
+  .search-inner input { width: 100%; padding: 11px 14px 11px 38px; border-radius: 24px; border: none; background: var(--bg); font-size: 15px; color: var(--text); outline: none; font-family: inherit; }
+
+  /* PILLS */
+  .pills { display: flex; gap: 8px; padding: 12px 16px 0; overflow-x: auto; scrollbar-width: none; }
+  .pills::-webkit-scrollbar { display: none; }
+  .pill { padding: 7px 14px; border-radius: 20px; border: 0.5px solid var(--border2); font-size: 13px; font-weight: 500; cursor: pointer; background: var(--card); color: var(--text2); white-space: nowrap; display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .pill.act-all { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .pill.act-panda { background: var(--pink); color: #fff; border-color: var(--pink); }
+  .pill.act-uber { background: var(--green); color: #fff; border-color: var(--green); }
+  .pill.act-fav { background: var(--pink-light); color: var(--pink-dark); border-color: var(--pink-light); }
+
+  /* STATS */
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 16px 0; }
+  .stat { background: var(--card); border-radius: var(--radius-sm); padding: 12px 14px; border: 0.5px solid var(--border); }
+  .stat-l { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+  .stat-v { font-size: 22px; font-weight: 600; color: var(--text); }
+  .stat-s { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  /* SECTION */
+  .sec-head { padding: 16px 16px 8px; font-size: 12px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .6px; }
+
+  /* RESTAURANT LIST */
+  .r-list { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; }
+  .r-card { background: var(--card); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px 16px; cursor: pointer; display: flex; align-items: center; gap: 12px; }
+  .r-card:active { opacity: 0.7; }
+  .r-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+  .r-icon-p { background: var(--pink-light); }
+  .r-icon-u { background: var(--green-light); }
+  .r-info { flex: 1; min-width: 0; }
+  .r-row1 { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 3px; }
+  .r-name { font-size: 15px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fav-btn { background: none; border: none; cursor: pointer; font-size: 20px; padding: 0; flex-shrink: 0; line-height: 1; }
+  .r-stars { display: flex; align-items: center; gap: 5px; margin-bottom: 4px; }
+  .stars { display: flex; gap: 1px; }
+  .stars span { font-size: 13px; }
+  .r-avg-txt { font-size: 12px; color: var(--text2); }
+  .r-row3 { display: flex; align-items: center; gap: 8px; }
+  .bdg { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 8px; }
+  .bdg-p { background: var(--pink-light); color: var(--pink-dark); }
+  .bdg-u { background: var(--green-light); color: var(--green-dark); }
+  .r-price { font-size: 12px; color: var(--text3); }
+  .r-chev { font-size: 18px; color: var(--text3); flex-shrink: 0; }
+  .empty { text-align: center; padding: 50px 20px; color: var(--text3); }
+  .empty i { font-size: 40px; display: block; margin-bottom: 12px; }
+  .empty p { font-size: 14px; }
+
+  /* FAB */
+  .fab { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); width: 56px; height: 56px; border-radius: 50%; background: var(--pink); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 26px; color: #fff; box-shadow: 0 4px 16px rgba(255,43,133,0.35); z-index: 50; }
+  .fab:active { transform: scale(0.93); }
+
+  /* DETAIL */
+  .back-row { display: flex; align-items: center; gap: 8px; padding: 12px 16px 0; }
+  .back-btn { background: none; border: none; cursor: pointer; font-size: 24px; color: var(--text2); padding: 4px; display: flex; align-items: center; }
+  .page-title { font-size: 17px; font-weight: 600; color: var(--text); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .detail-hero { margin: 12px 16px 0; background: var(--card); border-radius: var(--radius); padding: 16px; border: 0.5px solid var(--border); }
+  .detail-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .detail-name { font-size: 20px; font-weight: 700; color: var(--text); }
+  .detail-actions { display: flex; gap: 8px; }
+  .detail-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  .detail-txt { font-size: 13px; color: var(--text2); }
+
+  /* ITEM CARDS */
+  .items-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 16px 8px; }
+  .items-lbl { font-size: 15px; font-weight: 600; color: var(--text); }
+  .item-cards { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; }
+  .item-card { background: var(--card); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px 14px 10px; }
+  .item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .item-name { font-size: 15px; font-weight: 500; color: var(--text); border: none; background: transparent; font-family: inherit; flex: 1; outline: none; }
+  .item-name:focus { border-bottom: 1px solid var(--pink); }
+  .item-right { display: flex; align-items: center; gap: 8px; }
+  .item-price-row { display: flex; align-items: center; font-size: 13px; color: var(--text2); gap: 2px; }
+  .item-price { width: 50px; font-size: 14px; color: var(--text); border: none; background: transparent; font-family: inherit; outline: none; text-align: right; font-weight: 500; }
+  .item-price:focus { border-bottom: 1px solid var(--pink); }
+  .del-btn { background: none; border: none; cursor: pointer; color: var(--text3); font-size: 18px; padding: 2px; display: flex; align-items: center; }
+  .del-btn:active { color: #E24B4A; }
+  .star-row { display: flex; align-items: center; gap: 4px; margin-bottom: 10px; }
+  .star-tap { font-size: 26px; background: none; border: none; cursor: pointer; padding: 2px; line-height: 1; }
+  .star-count { font-size: 12px; color: var(--text3); margin-left: 4px; }
+  .note-area { width: 100%; font-size: 13px; color: var(--text2); border: none; outline: none; background: transparent; font-family: inherit; resize: none; border-top: 0.5px solid var(--border); padding-top: 10px; line-height: 1.5; }
+  .note-area:focus { background: var(--bg); border-radius: 6px; padding: 8px; margin-top: -2px; }
+
+  /* BOTTOM SHEET */
+  .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100; display: flex; align-items: flex-end; justify-content: center; animation: fadein .2s ease; }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+  .sheet { background: var(--card); border-radius: 20px 20px 0 0; width: 100%; max-width: 500px; padding: 16px 20px calc(24px + env(safe-area-inset-bottom, 0px)); animation: slideup .25s ease; }
+  @keyframes slideup { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .sheet-handle { width: 36px; height: 4px; background: var(--border2); border-radius: 2px; margin: 0 auto 18px; }
+  .sheet-title { font-size: 17px; font-weight: 600; margin-bottom: 16px; color: var(--text); }
+  .field-lbl { font-size: 12px; color: var(--text2); margin-bottom: 5px; margin-top: 14px; display: block; font-weight: 500; text-transform: uppercase; letter-spacing: .4px; }
+  .f-input { width: 100%; padding: 12px 14px; border: 0.5px solid var(--border2); border-radius: var(--radius-sm); background: var(--bg); font-size: 15px; color: var(--text); outline: none; font-family: inherit; }
+  .f-input:focus { border-color: var(--pink); background: var(--card); }
+  .sheet-stars { display: flex; gap: 6px; margin-top: 6px; }
+  .sh-star { font-size: 30px; background: none; border: none; cursor: pointer; padding: 4px; line-height: 1; }
+  .sheet-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+  .btn-c { padding: 14px; border: 0.5px solid var(--border2); border-radius: var(--radius-sm); background: transparent; font-size: 15px; cursor: pointer; color: var(--text2); font-family: inherit; font-weight: 500; }
+  .btn-s { padding: 14px; border: none; border-radius: var(--radius-sm); background: var(--pink); font-size: 15px; cursor: pointer; color: #fff; font-weight: 600; font-family: inherit; }
+  .btn-d { padding: 14px; border: none; border-radius: var(--radius-sm); background: #E24B4A; font-size: 15px; cursor: pointer; color: #fff; font-weight: 600; font-family: inherit; }
+  .confirm-p { font-size: 14px; color: var(--text2); line-height: 1.6; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="statusbar"></div>
+  <div class="navbar">
+    <div class="navbar-title">🍱 <span>美食</span>外送評價</div>
+    <div class="navbar-right" id="nav-right"></div>
+  </div>
+  <div class="scroll-area" id="content"></div>
+</div>
+<button class="fab" id="fab" aria-label="新增"></button>
+<div id="sheet-area"></div>
+
+<script>
+const P='foodpanda', U='ubereats';
+const STORE='food_review_v1';
+
+function loadData() {
+  try {
+    const s = localStorage.getItem(STORE);
+    if (s) return JSON.parse(s);
+  } catch(e) {}
+  return {
+    rests:[
+      {id:1,name:'麥味登',pl:P,fav:false,items:[
+        {id:1,name:'美式漢堡',price:75,stars:4,note:'肉餅紮實，值得'},
+        {id:2,name:'厚蛋燒三明治',price:65,stars:5,note:'招牌必點！'},
+      ]},
+      {id:2,name:'八方雲集',pl:U,fav:true,items:[
+        {id:1,name:'鍋貼（10個）',price:70,stars:4,note:'皮薄餡多'},
+        {id:2,name:'酸辣湯',price:45,stars:3,note:'偏鹹'},
+      ]},
+    ],
+    nRid:3, nIid:10
+  };
+}
+
+let db = loadData();
+function save() { try { localStorage.setItem(STORE, JSON.stringify(db)); } catch(e) {} }
+
+let view='list', curRid=null, tab='all', q='';
+let _star=3;
+
+function avgS(items){ if(!items.length)return 0; return items.reduce((s,i)=>s+i.stars,0)/items.length; }
+function avgP(items){ if(!items.length)return 0; return Math.round(items.reduce((s,i)=>s+i.price,0)/items.length); }
+function starsHtml(n,sz=13){ let h=''; for(let i=1;i<=5;i++) h+=`<span style="font-size:${sz}px;opacity:${i<=Math.round(n)?1:.18}">★</span>`; return h; }
+
+function filtered(){
+  return db.rests.filter(r=>{
+    if(tab===P&&r.pl!==P)return false;
+    if(tab===U&&r.pl!==U)return false;
+    if(tab==='fav'&&!r.fav)return false;
+    if(q&&!r.name.includes(q))return false;
+    return true;
+  });
+}
+
+function render(){
+  view==='list' ? renderList() : renderDetail(curRid);
+}
+
+function renderList(){
+  const list=filtered();
+  const all=db.rests;
+  const allI=all.flatMap(r=>r.items);
+  const ov=allI.length?avgS(allI).toFixed(1):'-';
+
+  document.getElementById('nav-right').innerHTML=`<div class="icon-circle" style="font-size:13px;font-weight:600;color:var(--text2)">${all.length}間</div>`;
+  document.getElementById('fab').innerHTML='<i class="ti ti-plus"></i>';
+  document.getElementById('fab').onclick=openAddRest;
+
+  document.getElementById('content').innerHTML=`
+  <div class="search-wrap"><div class="search-inner">
+    <i class="ti ti-search"></i>
+    <input type="text" placeholder="搜尋餐廳名稱..." value="${q.replace(/"/g,'&quot;')}" oninput="doSearch(this.value)" autocomplete="off">
+  </div></div>
+  <div class="pills">
+    <button class="pill ${tab==='all'?'act-all':''}" onclick="setTab('all')">全部</button>
+    <button class="pill ${tab===P?'act-panda':''}" onclick="setTab('${P}')"><i class="ti ti-motorbike"></i>foodpanda</button>
+    <button class="pill ${tab===U?'act-uber':''}" onclick="setTab('${U}')"><i class="ti ti-car"></i>Uber Eats</button>
+    <button class="pill ${tab==='fav'?'act-fav':''}" onclick="setTab('fav')"><i class="ti ti-heart"></i>最愛</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-l">餐廳數</div><div class="stat-v">${all.length}</div><div class="stat-s">panda ${all.filter(r=>r.pl===P).length} · uber ${all.filter(r=>r.pl===U).length}</div></div>
+    <div class="stat"><div class="stat-l">整體評分</div><div class="stat-v">${ov}</div><div class="stat-s">共 ${allI.length} 筆評價</div></div>
+  </div>
+  <div class="sec-head">餐廳列表</div>
+  <div class="r-list">
+  ${list.length===0
+    ?`<div class="empty"><i class="ti ti-mood-empty"></i><p>沒有符合的餐廳</p></div>`
+    :list.map(r=>{
+      const avg=avgS(r.items), price=avgP(r.items);
+      return `<div class="r-card" onclick="openDetail(${r.id})">
+        <div class="r-icon ${r.pl===P?'r-icon-p':'r-icon-u'}">${r.pl===P?'🛵':'🚗'}</div>
+        <div class="r-info">
+          <div class="r-row1">
+            <div class="r-name">${r.name}</div>
+            <button class="fav-btn" onclick="toggleFav(event,${r.id})">${r.fav?'❤️':'🤍'}</button>
+          </div>
+          <div class="r-stars">
+            <div class="stars">${starsHtml(avg)}</div>
+            <span class="r-avg-txt">${avg>0?avg.toFixed(1):'-'} 顆星</span>
+          </div>
+          <div class="r-row3">
+            <span class="bdg ${r.pl===P?'bdg-p':'bdg-u'}">${r.pl===P?'foodpanda':'Uber Eats'}</span>
+            <span class="r-price">${price?'均價 NT$'+price:'尚無品項'}</span>
+          </div>
+        </div>
+        <i class="ti ti-chevron-right r-chev"></i>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function renderDetail(rid){
+  const r=db.rests.find(x=>x.id===rid);
+  if(!r){view='list';render();return;}
+  const avg=avgS(r.items), price=avgP(r.items);
+
+  document.getElementById('nav-right').innerHTML='';
+  document.getElementById('fab').innerHTML='<i class="ti ti-plus"></i>';
+  document.getElementById('fab').onclick=()=>openAddItem(rid);
+
+  document.getElementById('content').innerHTML=`
+  <div class="back-row">
+    <button class="back-btn" onclick="goBack()"><i class="ti ti-arrow-left"></i></button>
+    <div class="page-title">${r.name}</div>
+  </div>
+  <div class="detail-hero">
+    <div class="detail-top">
+      <div>
+        <div class="detail-name">${r.name}</div>
+        <span class="bdg ${r.pl===P?'bdg-p':'bdg-u'}" style="margin-top:6px;display:inline-block">${r.pl===P?'foodpanda':'Uber Eats'}</span>
+      </div>
+      <div class="detail-actions">
+        <button class="icon-btn" onclick="toggleFavDirect(${r.id})" style="font-size:20px">${r.fav?'❤️':'🤍'}</button>
+        <button class="icon-btn" onclick="confirmDelRest(${r.id})"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>
+    <div class="detail-meta">
+      <div class="stars">${starsHtml(avg,16)}</div>
+      <span class="detail-txt">${avg>0?avg.toFixed(1):'-'} 顆星</span>
+      <span class="detail-txt">均價 NT$${price||'-'}</span>
+      <span class="detail-txt">${r.items.length} 個品項</span>
+    </div>
+  </div>
+  <div class="items-head"><div class="items-lbl">品項評價</div></div>
+  <div class="item-cards">
+  ${r.items.length===0
+    ?`<div class="empty"><i class="ti ti-bowl"></i><p>點右下角 + 新增品項</p></div>`
+    :r.items.map(it=>`<div class="item-card">
+      <div class="item-top">
+        <input class="item-name" value="${it.name.replace(/"/g,'&quot;')}" onchange="editName(${r.id},${it.id},this.value)">
+        <div class="item-right">
+          <div class="item-price-row">NT$<input class="item-price" type="number" value="${it.price}" onchange="editPrice(${r.id},${it.id},this.value)" inputmode="numeric"></div>
+          <button class="del-btn" onclick="delItem(${r.id},${it.id})"><i class="ti ti-trash"></i></button>
+        </div>
+      </div>
+      <div class="star-row">
+        ${[1,2,3,4,5].map(s=>`<button class="star-tap" onclick="setStar(${r.id},${it.id},${s})" style="opacity:${s<=it.stars?1:.18}">★</button>`).join('')}
+        <span class="star-count">${it.stars}/5</span>
+      </div>
+      <textarea class="note-area" rows="2" placeholder="備註：口感、推薦度..." onchange="editNote(${r.id},${it.id},this.value)">${it.note}</textarea>
+    </div>`).join('')}
+  </div>`;
+}
+
+function setTab(t){tab=t;render();}
+function doSearch(v){q=v;render();}
+function openDetail(id){view='detail';curRid=id;render();}
+function goBack(){view='list';render();}
+function toggleFav(e,id){e.stopPropagation();const r=db.rests.find(x=>x.id===id);if(r){r.fav=!r.fav;save();render();}}
+function toggleFavDirect(id){const r=db.rests.find(x=>x.id===id);if(r){r.fav=!r.fav;save();render();}}
+function setStar(rid,iid,s){const r=db.rests.find(x=>x.id===rid);const it=r&&r.items.find(x=>x.id===iid);if(it){it.stars=s;save();render();}}
+function editName(rid,iid,v){const r=db.rests.find(x=>x.id===rid);const it=r&&r.items.find(x=>x.id===iid);if(it&&v.trim()){it.name=v.trim();save();}}
+function editPrice(rid,iid,v){const r=db.rests.find(x=>x.id===rid);const it=r&&r.items.find(x=>x.id===iid);const n=parseInt(v);if(it&&!isNaN(n)){it.price=n;save();}}
+function editNote(rid,iid,v){const r=db.rests.find(x=>x.id===rid);const it=r&&r.items.find(x=>x.id===iid);if(it){it.note=v;save();}}
+function delItem(rid,iid){const r=db.rests.find(x=>x.id===rid);if(r){r.items=r.items.filter(x=>x.id!==iid);save();render();}}
+
+function confirmDelRest(rid){
+  const r=db.rests.find(x=>x.id===rid);
+  showSheet(`<div class="sheet-handle"></div>
+    <div class="sheet-title">刪除餐廳</div>
+    <p class="confirm-p">確定刪除「${r.name}」及所有品項？此動作無法復原。</p>
+    <div class="sheet-btns">
+      <button class="btn-c" onclick="closeSheet()">取消</button>
+      <button class="btn-d" onclick="delRest(${rid})">刪除</button>
+    </div>`);
+}
+function delRest(rid){db.rests=db.rests.filter(x=>x.id!==rid);save();closeSheet();view='list';render();}
+
+function openAddRest(){
+  showSheet(`<div class="sheet-handle"></div>
+    <div class="sheet-title">新增餐廳</div>
+    <label class="field-lbl">餐廳名稱</label>
+    <input class="f-input" type="text" id="nr-name" placeholder="例：麥當勞" autocomplete="off">
+    <label class="field-lbl">外送平台</label>
+    <select class="f-input" id="nr-pl">
+      <option value="${P}">🛵 foodpanda</option>
+      <option value="${U}">🚗 Uber Eats</option>
+    </select>
+    <div class="sheet-btns">
+      <button class="btn-c" onclick="closeSheet()">取消</button>
+      <button class="btn-s" onclick="saveRest()">新增</button>
+    </div>`);
+  setTimeout(()=>document.getElementById('nr-name')&&document.getElementById('nr-name').focus(),300);
+}
+function saveRest(){
+  const name=(document.getElementById('nr-name')||{}).value||'';
+  const pl=(document.getElementById('nr-pl')||{}).value||P;
+  if(!name.trim())return;
+  db.rests.push({id:db.nRid++,name:name.trim(),pl,fav:false,items:[]});
+  save();closeSheet();render();
+}
+
+function openAddItem(rid){
+  _star=3;
+  showSheet(`<div class="sheet-handle"></div>
+    <div class="sheet-title">新增品項</div>
+    <label class="field-lbl">品項名稱</label>
+    <input class="f-input" type="text" id="ni-name" placeholder="例：炸雞腿" autocomplete="off">
+    <label class="field-lbl">價格 (NT$)</label>
+    <input class="f-input" type="number" id="ni-price" placeholder="例：99" min="0" inputmode="numeric">
+    <label class="field-lbl">評分</label>
+    <div class="sheet-stars">${[1,2,3,4,5].map(s=>`<button class="sh-star" id="ss${s}" onclick="pickStar(${s})" style="opacity:${s<=3?1:.18}">★</button>`).join('')}</div>
+    <label class="field-lbl">備註</label>
+    <textarea class="f-input" id="ni-note" rows="2" placeholder="口感、推薦程度..." style="height:auto;resize:none"></textarea>
+    <div class="sheet-btns">
+      <button class="btn-c" onclick="closeSheet()">取消</button>
+      <button class="btn-s" onclick="saveItem(${rid})">新增</button>
+    </div>`);
+  setTimeout(()=>document.getElementById('ni-name')&&document.getElementById('ni-name').focus(),300);
+}
+function pickStar(n){
+  _star=n;
+  [1,2,3,4,5].forEach(s=>{const el=document.getElementById('ss'+s);if(el)el.style.opacity=s<=n?1:.18;});
+}
+function saveItem(rid){
+  const name=(document.getElementById('ni-name')||{}).value||'';
+  const price=parseInt((document.getElementById('ni-price')||{}).value)||0;
+  const note=(document.getElementById('ni-note')||{}).value||'';
+  if(!name.trim())return;
+  const r=db.rests.find(x=>x.id===rid);
+  if(r)r.items.push({id:db.nIid++,name:name.trim(),price,stars:_star,note});
+  save();closeSheet();render();
+}
+
+function showSheet(html){
+  document.getElementById('sheet-area').innerHTML=`<div class="sheet-bg" onclick="closeBg(event)"><div class="sheet">${html}</div></div>`;
+}
+function closeSheet(){document.getElementById('sheet-area').innerHTML='';}
+function closeBg(e){if(e.target===e.currentTarget)closeSheet();}
+
+render();
+</script>
+</body>
+</html>
